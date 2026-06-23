@@ -1,0 +1,262 @@
+.toolbar {
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  z-index: 10;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 10px 16px;
+  background: linear-gradient(180deg, rgba(8, 8, 16, 0.95) 0%, rgba(8, 8, 16, 0) 100%);
+  backdrop-filter: blur(4px);
+  pointer-events: none;
+}
+
+.toolbar > * {
+  pointer-events: auto;
+}
+
+.brand {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.brandIcon {
+  font-size: 20px;
+  color: #7c6af7;
+}
+
+.brandName {
+  font-size: 14px;
+  font-weight: 600;
+  color: #c0b8f0;
+  letter-spacing: 0.05em;
+  white-space: nowrap;
+}
+
+.controls {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-left: 8px;
+}
+
+.uploadBtn {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 7px 14px;
+  background: rgba(124, 106, 247, 0.18);
+  border: 1px solid rgba(124, 106, 247, 0.45);
+  border-radius: 8px;
+  color: #c0b8f0;
+  font-size: 13px;
+  font-weight: 500;
+  cursor: pointer;
+  transition: background 0.15s, border-color 0.15s;
+  white-space: nowrap;
+}
+
+.uploadBtn:hover:not(:disabled) {
+  background: rgba(124, 106, 247, 0.32);
+  border-color: rgba(124, 106, 247, 0.75);
+}
+
+.uploadBtn:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+.uploadBtn[data-dragging='true'] {
+  background: rgba(124, 106, 247, 0.4);
+  border-color: #7c6af7;
+}
+
+.uploadIcon {
+  font-size: 15px;
+  line-height: 1;
+}
+
+.iconBtn {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 34px;
+  height: 34px;
+  background: rgba(255, 255, 255, 0.07);
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  border-radius: 8px;
+  color: #c0b8f0;
+  font-size: 18px;
+  cursor: pointer;
+  transition: background 0.15s;
+}
+
+.iconBtn:hover {
+  background: rgba(255, 255, 255, 0.13);
+}
+
+.hiddenInput {
+  display: none;
+}
+
+.fileInfo {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 5px 10px;
+  background: rgba(255, 255, 255, 0.05);
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  border-radius: 6px;
+  max-width: 280px;
+  overflow: hidden;
+}
+
+.fileIcon {
+  color: #7c6af7;
+  font-size: 12px;
+  flex-shrink: 0;
+}
+
+.fileName {
+  font-size: 12px;
+  color: #a0a0b0;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.splatCount {
+  font-size: 11px;
+  color: #555;
+  white-space: nowrap;
+  flex-shrink: 0;
+}
+
+.qualityGroup {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  margin-left: auto;
+  padding-left: 12px;
+  border-left: 1px solid rgba(255, 255, 255, 0.08);
+}
+
+.qualityLabel {
+  font-size: 11px;
+  color: #555;
+  white-space: nowrap;
+  margin-right: 2px;
+}
+
+.qualityBtn {
+  padding: 4px 8px;
+  background: rgba(255, 255, 255, 0.06);
+  border: 1px solid rgba(255, 255, 255, 0.10);
+  border-radius: 5px;
+  color: #888;
+  font-size: 11px;
+  font-weight: 500;
+  cursor: pointer;
+  transition: background 0.15s, color 0.15s, border-color 0.15s;
+  white-space: nowrap;
+}
+
+.qualityBtn:hover:not(:disabled) {
+  background: rgba(255, 255, 255, 0.12);
+  color: #c0b8f0;
+}
+
+.qualityBtn[data-active='true'] {
+  background: rgba(124, 106, 247, 0.2);
+  border-color: rgba(124, 106, 247, 0.5);
+  color: #c0b8f0;
+}
+
+.qualityBtn:disabled {
+  opacity: 0.4;
+  cursor: not-allowed;
+}
+
+.spinner {
+  width: 12px;
+  height: 12px;
+  border: 2px solid rgba(192, 184, 240, 0.3);
+  border-top-color: #c0b8f0;
+  border-radius: 50%;
+  animation: spin 0.7s linear infinite;
+  display: inline-block;
+}
+
+@keyframes spin {
+  to { transform: rotate(360deg); }
+}
+
+.planeGroup {
+  display: flex;
+  align-items: center;
+}
+
+.planeBtn {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  padding: 5px 11px;
+  background: rgba(32, 180, 160, 0.15);
+  border: 1px solid rgba(32, 180, 160, 0.40);
+  border-radius: 7px;
+  color: #88e0d0;
+  font-size: 12px;
+  font-weight: 500;
+  cursor: pointer;
+  transition: background 0.15s, border-color 0.15s;
+  white-space: nowrap;
+}
+
+.planeBtn:hover {
+  background: rgba(32, 180, 160, 0.28);
+  border-color: rgba(32, 180, 160, 0.65);
+}
+
+.planeDetecting {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 5px 11px;
+  font-size: 12px;
+  color: #88e0d0;
+  opacity: 0.8;
+  white-space: nowrap;
+}
+
+.planeToggleBtn {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  padding: 5px 11px;
+  background: rgba(32, 180, 160, 0.13);
+  border: 1px solid rgba(32, 180, 160, 0.30);
+  border-radius: 7px;
+  color: #6abfb0;
+  font-size: 11px;
+  font-weight: 500;
+  cursor: pointer;
+  transition: background 0.15s, color 0.15s;
+  white-space: nowrap;
+}
+
+.planeToggleBtn:hover {
+  background: rgba(32, 180, 160, 0.22);
+  color: #88e0d0;
+}
+
+.planeToggleBtn[data-visible='false'] {
+  opacity: 0.55;
+}
+
+.planeSource {
+  opacity: 0.7;
+  font-size: 10px;
+}
