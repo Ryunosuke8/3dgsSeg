@@ -77,6 +77,7 @@ def _run_ransac(data: bytes) -> dict:
         "method": "ransac",
         "pointCount": len(points),
         "planes": planes,
+        "objects": [],
         "warnings": [],
     }
 
@@ -88,6 +89,9 @@ async def detect(
     y_up: bool = Query(default=True),
     debug: bool = Query(default=False),
     fallback: bool = Query(default=True),
+    metric_scale: float = Query(default=1.0, gt=0),
+    opacity_min: float = Query(default=0.1, ge=0, le=1),
+    remove_floaters: bool = Query(default=True),
 ):
     """
     Plane detection endpoint.
@@ -113,11 +117,13 @@ async def detect(
         try:
             log.info("Running SpatialLM inference for %s", file.filename)
             result = await asyncio.to_thread(
-                run_spatiallm_inference, data, y_up=y_up, debug=debug,
+                run_spatiallm_inference, data,
+                y_up=y_up, debug=debug, metric_scale=metric_scale,
+                opacity_min=opacity_min, remove_floaters=remove_floaters,
             )
-            if result.get("planes"):
+            if result.get("planes") or result.get("objects"):
                 return result
-            spatiallm_error = "SpatialLM returned no planes"
+            spatiallm_error = "SpatialLM returned no planes or objects"
             log.warning(spatiallm_error)
             if method == "spatiallm":
                 return result

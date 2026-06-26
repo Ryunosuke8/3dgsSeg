@@ -12,6 +12,18 @@ export interface DetectedPlane {
   inlierCount: number
 }
 
+/** Oriented bounding box for a detected object (e.g. SpatialLM Bbox), Z-up file frame. */
+export interface DetectedObject {
+  cls: string
+  cx: number
+  cy: number
+  cz: number
+  angle: number
+  sx: number
+  sy: number
+  sz: number
+}
+
 function cross3(
   ax: number, ay: number, az: number,
   bx: number, by: number, bz: number,

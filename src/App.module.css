@@ -5,6 +5,32 @@
   overflow: hidden;
 }
 
+.measureOverlay {
+  position: absolute;
+  top: 64px;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 20;
+  padding: 8px 16px;
+  background: rgba(8, 8, 16, 0.82);
+  border: 1px solid rgba(124, 106, 247, 0.5);
+  border-radius: 8px;
+  backdrop-filter: blur(8px);
+  color: #d8d2f5;
+  font-size: 13px;
+  white-space: nowrap;
+  pointer-events: none;
+}
+
+.measureOverlay strong {
+  color: #b9aefc;
+}
+
+.measureHint {
+  color: #6a6a85;
+  font-size: 11px;
+}
+
 .loadingOverlay {
   position: absolute;
   inset: 0;

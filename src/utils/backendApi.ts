@@ -1,4 +1,4 @@
-import type { DetectedPlane } from './detectPlanes'
+import type { DetectedPlane, DetectedObject } from './detectPlanes'
 
 const BACKEND_URL = import.meta.env.VITE_BACKEND_URL ?? 'http://localhost:8000'
 
@@ -14,8 +14,10 @@ export type DetectSource = 'spatiallm' | 'ransac-wsl' | 'local'
 
 export type BackendDetectResult = {
   planes: DetectedPlane[]
+  objects: DetectedObject[]
   source: DetectSource
   warnings?: string[]
+  raw?: string
 }
 
 /** Returns whether the WSL/Python backend responds to /health. */
@@ -49,17 +51,22 @@ export async function checkBackendHealth(): Promise<BackendHealth> {
  */
 export async function detectPlanesOnBackend(
   file: File,
+  metricScale = 1,
 ): Promise<BackendDetectResult | null> {
   const form = new FormData()
   form.append('file', file)
 
+  const scaleParam = metricScale > 0 ? metricScale : 1
   let res: Response
   try {
-    res = await fetch(`${BACKEND_URL}/detect?method=auto&y_up=true`, {
-      method: 'POST',
-      body: form,
-      signal: AbortSignal.timeout(600_000),
-    })
+    res = await fetch(
+      `${BACKEND_URL}/detect?method=auto&y_up=false&metric_scale=${scaleParam}`,
+      {
+        method: 'POST',
+        body: form,
+        signal: AbortSignal.timeout(600_000),
+      },
+    )
   } catch {
     return null
   }
@@ -72,10 +79,12 @@ export async function detectPlanesOnBackend(
 
   let data: {
     planes?: DetectedPlane[]
+    objects?: DetectedObject[]
     source?: string
     warnings?: string[]
     pointCount?: number
     elapsedSec?: number
+    raw?: string
   }
   try {
     data = await res.json()
@@ -83,8 +92,11 @@ export async function detectPlanesOnBackend(
     return null
   }
 
-  if (!Array.isArray(data.planes) || data.planes.length === 0) {
-    console.warn('[Backend] no planes:', data.warnings)
+  const planes = Array.isArray(data.planes) ? data.planes : []
+  const objects = Array.isArray(data.objects) ? data.objects : []
+
+  if (planes.length === 0 && objects.length === 0) {
+    console.warn('[Backend] no planes/objects:', data.warnings)
     return null
   }
 
@@ -94,12 +106,12 @@ export async function detectPlanesOnBackend(
     : 'ransac-wsl'
 
   console.log(
-    `[Backend] ${data.planes.length} planes via ${source}` +
+    `[Backend] ${planes.length} planes, ${objects.length} objects via ${source}` +
     (data.elapsedSec != null ? ` (${data.elapsedSec}s)` : ''),
   )
   if (data.warnings?.length) {
     console.warn('[Backend]', data.warnings.join('; '))
   }
 
-  return { planes: data.planes, source, warnings: data.warnings }
+  return { planes, objects, source, warnings: data.warnings, raw: data.raw }
 }

@@ -1,1 +1,2 @@
+# Shell scripts must use LF so they run under WSL/Linux (avoid 'bash\r' errors)
 *.sh text eol=lf

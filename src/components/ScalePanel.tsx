@@ -4,6 +4,9 @@ import styles from './ScalePanel.module.css'
 interface ScalePanelProps {
   scale: number
   onScale: (value: number) => void
+  dimensions: { x: number; y: number; z: number } | null
+  measureActive: boolean
+  onMeasureScale: () => void
 }
 
 const SCALE_MIN = 0.001
@@ -19,8 +22,13 @@ function fmt(v: number) {
   return v.toFixed(2)
 }
 
-export function ScalePanel({ scale, onScale }: ScalePanelProps) {
+function fmtM(v: number) {
+  return v >= 100 ? v.toFixed(0) : v.toFixed(2)
+}
+
+export function ScalePanel({ scale, onScale, dimensions, measureActive, onMeasureScale }: ScalePanelProps) {
   const [inputText, setInputText] = useState(fmt(scale))
+  const [heightText, setHeightText] = useState('')
   const editingRef = useRef(false)
   const dragRef    = useRef<{ startX: number; startScale: number } | null>(null)
 
@@ -65,6 +73,16 @@ export function ScalePanel({ scale, onScale }: ScalePanelProps) {
     setInputText('1.000')
   }, [onScale])
 
+  const applyHeight = useCallback(() => {
+    const known = parseFloat(heightText)
+    const worldHeight = dimensions?.y ?? 0
+    if (isNaN(known) || known <= 0 || worldHeight <= 1e-9) return
+    const newScale = clampScale((known * scale) / worldHeight)
+    onScale(newScale)
+    setInputText(fmt(newScale))
+    setHeightText('')
+  }, [heightText, dimensions, scale, onScale])
+
   return (
     <div className={styles.panel}>
       <span className={styles.title}>オブジェクト</span>
@@ -103,6 +121,59 @@ export function ScalePanel({ scale, onScale }: ScalePanelProps) {
         >
           ↺
         </button>
+      </div>
+
+      <div className={styles.divider} />
+
+      <span className={styles.title}>メートル校正</span>
+
+      {dimensions && (
+        <div className={styles.dims}>
+          実寸
+          <span className={styles.dimsValue}>
+            {fmtM(dimensions.x)} × {fmtM(dimensions.z)} × {fmtM(dimensions.y)}
+          </span>
+          m (幅×奥行×高さ)
+        </div>
+      )}
+
+      <div className={styles.row}>
+        <span className={styles.calibLabel}>高さを</span>
+        <input
+          className={styles.input}
+          type="text"
+          inputMode="decimal"
+          placeholder="例: 2.5"
+          value={heightText}
+          onChange={e => setHeightText(e.target.value)}
+          onKeyDown={e => {
+            if (e.key === 'Enter') { applyHeight(); e.currentTarget.blur() }
+            if (e.key === 'Escape') { setHeightText(''); e.currentTarget.blur() }
+          }}
+          title="既知の実際の高さ(m)を入力して合わせる"
+        />
+        <span className={styles.unit}>m</span>
+        <button
+          className={styles.applyBtn}
+          onClick={applyHeight}
+          title="入力した高さに合わせてスケールを校正"
+        >
+          ✓
+        </button>
+      </div>
+
+      <button
+        className={styles.measureBtn}
+        onClick={onMeasureScale}
+        data-active={measureActive}
+        title="グリッド上で XYZ 軸に沿って線を引き、その長さを 1m として基準化"
+      >
+        {measureActive ? '計測中… (クリックで中止)' : '📏 線を引いて 1m を指定'}
+      </button>
+
+      <div className={styles.hint}>
+        グリッド1マス=1m。実寸を実際の寸法に合わせると<br />
+        平面検出(SpatialLM)もこのスケールで実行されます。
       </div>
     </div>
   )

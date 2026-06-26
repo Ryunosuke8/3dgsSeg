@@ -1,5 +1,4 @@
 import { useRef, useState } from 'react'
-import type { DetectSource } from '../utils/backendApi'
 import styles from './Toolbar.module.css'
 
 const QUALITY_LEVELS = [
@@ -25,15 +24,20 @@ interface ToolbarProps {
   splatCount: number | null
   hasFile: boolean
   planeDetectState: 'idle' | 'detecting' | 'done'
-  detectedPlaneInfo: { hasFloor: boolean; hasCeiling: boolean; wallCount: number; source: DetectSource } | null
-  planesVisible: boolean
+  detectionCount: number
+  detectionClassCount: number
+  detectionPanelOpen: boolean
   onDetectPlanes: () => void
-  onTogglePlanes: () => void
+  onToggleDetectionPanel: () => void
+  shEnabled: boolean
+  onToggleSH: () => void
 }
 
 export function Toolbar({
   onFile, onResetCamera, isLoading, fileName, quality, onQuality, splatCount,
-  hasFile, planeDetectState, detectedPlaneInfo, planesVisible, onDetectPlanes, onTogglePlanes,
+  hasFile, planeDetectState, detectionCount, detectionClassCount,
+  detectionPanelOpen, onDetectPlanes, onToggleDetectionPanel,
+  shEnabled, onToggleSH,
 }: ToolbarProps) {
   const fileInputRef = useRef<HTMLInputElement>(null)
   const [isDragging, setIsDragging] = useState(false)
@@ -122,28 +126,34 @@ export function Toolbar({
               <span className={styles.spinner} /> 検出中...
             </div>
           )}
-          {planeDetectState === 'done' && detectedPlaneInfo && (
+          {planeDetectState === 'done' && (
             <button
               className={styles.planeToggleBtn}
-              onClick={onTogglePlanes}
-              data-visible={planesVisible}
-              title="検出された平面の表示/非表示"
+              onClick={onToggleDetectionPanel}
+              data-visible={detectionPanelOpen}
+              title="検出結果の一覧と表示切替"
             >
-              <span>{planesVisible ? '◉' : '○'}</span>
-              {[
-                detectedPlaneInfo.hasFloor ? '床' : null,
-                detectedPlaneInfo.hasCeiling ? '天井' : null,
-                detectedPlaneInfo.wallCount > 0 ? `壁×${detectedPlaneInfo.wallCount}` : null,
-              ].filter(Boolean).join('・')}
+              <span>{detectionPanelOpen ? '◉' : '○'}</span>
+              検出結果
               <span className={styles.planeSource}>
-                ({detectedPlaneInfo.source === 'spatiallm'
-                  ? 'SpatialLM'
-                  : detectedPlaneInfo.source === 'ransac-wsl'
-                    ? 'WSL'
-                    : 'local'})
+                {detectionClassCount}種 / {detectionCount}個
               </span>
             </button>
           )}
+        </div>
+      )}
+
+      {hasFile && !isLoading && (
+        <div className={styles.qualityGroup}>
+          <span className={styles.qualityLabel}>SH</span>
+          <button
+            className={styles.qualityBtn}
+            data-active={shEnabled}
+            onClick={onToggleSH}
+            title="球面調和(視点依存カラー)の有効/無効。白飛びが出る場合はオフにすると安定します"
+          >
+            {shEnabled ? 'ON' : 'OFF'}
+          </button>
         </div>
       )}
 
